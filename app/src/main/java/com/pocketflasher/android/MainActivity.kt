@@ -26,6 +26,7 @@ import android.provider.Settings
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import android.system.StructStatVfs
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -636,8 +637,8 @@ class MainActivity : Activity() {
     }
 
     private fun freeSpace(descriptor: java.io.FileDescriptor): Long? = try {
-        val stats = Os.fstatvfs(descriptor)
-        if (stats.f_blocks > 0) stats.f_bavail * stats.f_frsize else null
+        val stats: StructStatVfs? = Os.fstatvfs(descriptor)
+        if (stats != null && stats.f_blocks > 0) stats.f_bavail * stats.f_frsize else null
     } catch (_: ErrnoException) {
         null
     }
