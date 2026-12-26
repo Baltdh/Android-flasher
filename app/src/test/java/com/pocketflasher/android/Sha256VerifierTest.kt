@@ -38,4 +38,17 @@ class Sha256VerifierTest {
         assertNull(Sha256Verifier.matches(validHash, "not-a-hash"))
         assertNull(Sha256Verifier.matches("bad", validHash))
     }
+
+    @Test
+    fun acceptsLinesFromChecksumFiles() {
+        assertEquals(true, Sha256Verifier.matches(validHash, "$validHash  ArkOS_R36H.img"))
+        assertEquals(true, Sha256Verifier.matches(validHash, "SHA256: ${validHash.uppercase()}"))
+        assertEquals(true, Sha256Verifier.matches(validHash, validHash.chunked(8).joinToString(" ")))
+    }
+
+    @Test
+    fun rejectsAmbiguousOrLongerHashes() {
+        assertNull(Sha256Verifier.matches(validHash, "$validHash a.img\n${"f".repeat(64)} b.img"))
+        assertNull(Sha256Verifier.matches(validHash, validHash + validHash))
+    }
 }

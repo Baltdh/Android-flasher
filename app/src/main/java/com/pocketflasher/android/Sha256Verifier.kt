@@ -7,9 +7,19 @@ import java.util.Locale
  */
 internal object Sha256Verifier {
     private val sha256Pattern = Regex("[0-9a-f]{64}")
+    private val embeddedPattern = Regex("(?<![0-9a-z])[0-9a-f]{64}(?![0-9a-z])")
 
-    fun normalize(value: String): String =
-        value.filterNot { it.isWhitespace() }.lowercase(Locale.ROOT)
+    /**
+     * Lowercases and strips whitespace. When the text is a line from a checksum file
+     * ("<hash>  image.img", "SHA256: <hash>"), returns only the hash. Text holding two
+     * different hashes is ambiguous and is not reduced to either of them.
+     */
+    fun normalize(value: String): String {
+        val lower = value.lowercase(Locale.ROOT)
+        val compact = lower.filterNot { it.isWhitespace() }
+        if (sha256Pattern.matches(compact)) return compact
+        return embeddedPattern.findAll(lower).map { it.value }.distinct().singleOrNull() ?: compact
+    }
 
     fun isValidExpectedHash(value: String): Boolean =
         sha256Pattern.matches(normalize(value))

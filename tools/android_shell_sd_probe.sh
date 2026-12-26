@@ -31,6 +31,9 @@ section "SYSFS_MMC_METADATA"
 for p in /sys/block/mmcblk*; do
   [ -e "$p" ] || continue
   printf 'DEVICE=%s\n' "${p##*/}"
+  # "SD" identifica o cartão; "removable" costuma ser 0 mesmo no microSD.
+  printf 'CARD_TYPE='
+  cat "$p/device/type" 2>/dev/null || echo
   printf 'REMOVABLE='
   cat "$p/removable" 2>/dev/null
   printf 'SECTORS_512B='
@@ -38,7 +41,7 @@ for p in /sys/block/mmcblk*; do
   printf 'SYSFS_DEVICE='
   readlink -f "$p/device" 2>/dev/null
   printf 'PARTITIONS='
-  ls "$p" 2>/dev/null | grep -E "^${p##*/}p?[0-9]+$" | tr '\n' ' '
+  ls "$p" 2>/dev/null | grep -E "^${p##*/}p[0-9]+$" | tr '\n' ' '
   printf '\n'
 done
 
