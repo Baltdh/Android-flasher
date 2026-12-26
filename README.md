@@ -4,13 +4,13 @@ Aplicativo Android em Kotlin para preparar e verificar imagens de sistemas, com 
 
 ## Estado atual
 
-- Seleção de imagem/arquivo local pelo seletor nativo do Android.
-- Exibição de nome e tamanho do arquivo.
-- Cálculo de SHA-256 em fluxo, sem carregar a imagem inteira na memória.
-- Perfis de dispositivos e pesquisa na internet sobre painel/tela.
-- Enumeração de dispositivos USB conectados via Android USB Host e solicitação de permissão.
-- Cópia de uma imagem como arquivo para uma pasta escolhida no Android, com verificação SHA-256 de origem/destino.
-- Workflow GitHub Actions para compilar APK de depuração e publicar o APK como artefato.
+- Seleção de qualquer arquivo de imagem pelo seletor nativo do Android, com aviso para arquivos compactados.
+- SHA-256 em fluxo, com progresso e cancelamento. A comparação com o hash oficial é refeita ao editar o campo e aceita linhas de arquivos de checksum (`<hash>  imagem.img`).
+- Cópia da imagem como arquivo para uma pasta escolhida: confere o espaço livre, compara o SHA-256 de origem e destino e apaga a cópia incompleta em caso de erro ou cancelamento.
+- Pesquisa na internet sobre o painel/tela do console escolhido.
+- Lista de dispositivos USB conectados e pedido de autorização para o leitor.
+- Relatórios somente de leitura (volumes do Android e barramento MMC com root), que podem ser copiados ou compartilhados.
+- Workflow GitHub Actions que testa, analisa e compila o APK de depuração.
 
 ## Limitação importante
 
@@ -36,7 +36,13 @@ O Shizuku deve ser tratado como um canal opcional para operações de sistema au
 
 O workflow GitHub Actions em `.github/workflows/android-build.yml` é executado quando há alterações na branch `main` e também conforme os gatilhos definidos no próprio arquivo. Ele compila o APK de depuração e publica `pocket-flasher-debug-apk` como artefato da execução.
 
-Para compilar localmente, use Android Studio, JDK 17, Android SDK Platform 35 e Gradle 8.9. O projeto usa Android Gradle Plugin 8.7.3 e Kotlin 2.0.21.
+Para compilar localmente, use JDK 17 e Android SDK Platform 35. O Gradle 8.9 é baixado pelo wrapper:
+
+```sh
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+Os testes abrem a tela com Robolectric e salvam capturas em `app/build/screenshots/`. No GitHub Actions elas ficam no artefato `pocket-flasher-screenshots`. O projeto usa Android Gradle Plugin 8.7.3 e Kotlin 2.0.21.
 
 ## Instalar o APK de teste
 
