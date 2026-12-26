@@ -78,7 +78,7 @@ class MainActivityTest {
     fun comparesHashAgainWithoutRereadingTheImage() {
         val activity = launch().also { choose(it) }
         activity.click("Calcular SHA-256")
-        waitUntil { activity.find("SHA-256 da imagem:\n$imageHash") != null }
+        waitUntil(activity) { activity.find("SHA-256 da imagem:\n$imageHash") != null }
 
         val field = activity.views().filterIsInstance<EditText>().single()
         FakeDocuments.source().delete()
@@ -94,7 +94,7 @@ class MainActivityTest {
         activity.views().filterIsInstance<EditText>().single().setText(imageHash)
         activity.click("Copiar e verificar")
         latestDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-        waitUntil { activity.texts().any { it.startsWith("Cópia concluída e verificada") } }
+        waitUntil(activity) { activity.texts().any { it.startsWith("Cópia concluída e verificada") } }
 
         assertArrayEquals(image, FakeDocuments.copy().readBytes())
         assertTrue(activity.find("Copiar e verificar")!!.isEnabled)
@@ -107,7 +107,7 @@ class MainActivityTest {
         FakeDocuments.corruptReads = true
         activity.click("Copiar e verificar")
         latestDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-        waitUntil { activity.texts().any { it.contains("A cópia ficou diferente da origem") } }
+        waitUntil(activity) { activity.texts().any { it.contains("A cópia ficou diferente da origem") } }
         assertFalse(FakeDocuments.copy().exists())
     }
 
@@ -153,12 +153,12 @@ class MainActivityTest {
 
     private fun latestDialog() = ShadowDialog.getLatestDialog() as AlertDialog
 
-    private fun waitUntil(condition: () -> Boolean) {
+    private fun waitUntil(activity: Activity, condition: () -> Boolean) {
         val deadline = System.nanoTime() + 20_000_000_000
         while (true) {
             shadowOf(Looper.getMainLooper()).idle()
             if (condition()) return
-            check(System.nanoTime() < deadline) { "Tempo esgotado esperando a tela." }
+            check(System.nanoTime() < deadline) { "Tempo esgotado. Tela: " + activity.texts() }
             Thread.sleep(20)
         }
     }

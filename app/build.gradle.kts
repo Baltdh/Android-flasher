@@ -30,6 +30,11 @@ android {
         unitTests {
             // Robolectric precisa dos recursos do app para abrir a tela de verdade.
             isIncludeAndroidResources = true
+            all {
+                it.testLogging {
+                    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                }
+            }
         }
     }
 }
